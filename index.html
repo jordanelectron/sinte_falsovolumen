@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atoyac Ambient Generative Engine - Falso Volumen</title>
+    <!-- Tailwind CSS para diseño estructural de laboratorio -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter y JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #08090b;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Estilos de Cobre líquido, Verdigris y Acero Oxidado */
+        .copper-panel {
+            background-color: #0f1115;
+            border: 1px solid rgba(180, 83, 9, 0.2);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 1px 2px rgba(255,255,255,0.05);
+        }
+        .copper-glow {
+            box-shadow: 0 0 20px rgba(180, 83, 9, 0.15);
+        }
+        .verdigris-text {
+            color: #10b981;
+            text-shadow: 0 0 8px rgba(16, 185, 129, 0.3);
+        }
+        /* Custom scrollbar técnica */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #08090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1b1d24;
+            border-radius: 2px;
+        }
+        /* Grid styling interactivo */
+        .grid-cell {
+            aspect-ratio: 1;
+            transition: all 0.1s ease;
+        }
+        /* Estilos de potenciómetros y controles deslizantes */
+        input[type="range"] {
+            -webkit-appearance: none;
+            background: #171a21;
+            border: 1px solid #232833;
+            border-radius: 9999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+            cursor: pointer;
+        }
+        /* Animación playhead */
+        .playhead-active {
+            background-color: rgba(16, 185, 129, 0.15) !important;
+            border-left: 1px solid #10b981;
+            border-right: 1px solid #10b981;
+        }
+    </style>
+</head>
+<body class="text-zinc-400 min-h-screen flex flex-col justify-between overflow-x-hidden selection:bg-emerald-950 selection:text-emerald-400">
+
+    <!-- HEADER -->
+    <header class="border-b border-zinc-900 bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 px-6 py-3">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-amber-600 via-emerald-500 to-sky-500 flex items-center justify-center font-bold text-zinc-950 text-lg shadow-lg">
+                    Φ
+                </div>
+                <div>
+                    <h1 class="text-md font-extrabold tracking-wider text-white uppercase font-mono-tech">
+                        FALSO VOLUMEN <span class="text-emerald-400 font-light text-xs capitalize font-sans">Ambient Engine v3</span>
+                    </h1>
+                    <p class="text-[10px] text-zinc-500">Secuenciador Celular Automata & Síntesis Procedural de la Memoria Hídrica</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2 text-[10px] border border-zinc-800 rounded-full px-3 py-1 bg-zinc-900/50">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-zinc-400 font-mono-tech">GENERATIVE SYSTEM ACTIVE</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN INTERACTIVE INTERFACE -->
+    <main class="max-w-7xl mx-auto p-4 md:p-6 w-full flex-grow grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- LEFT COLUMN: THE SEQUENCER GRID & TRANSPORT (7 cols) -->
+        <section class="lg:col-span-7 flex flex-col gap-5">
+            
+            <!-- THE SEQUENCER CANVAS -->
+            <div class="copper-panel p-4 rounded-xl copper-glow flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-amber-600/5 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-xs font-semibold tracking-wider text-amber-500 uppercase font-mono-tech">Matriz de Síntesis Celular</h2>
+                    <span class="text-[9px] font-mono-tech bg-zinc-900 text-zinc-500 px-2 py-0.5 rounded" id="generation-counter">Generación: 0</span>
+                </div>
+
+                <!-- MATRIX CONTAINER -->
+                <div class="bg-black/60 border border-zinc-900 p-2.5 rounded-lg overflow-hidden mb-4 relative">
+                    <div class="grid grid-cols-16 gap-1" id="ambient-matrix-grid">
+                        <!-- Generado dinámicamente en JS -->
+                    </div>
+                </div>
+
+                <!-- TRANSPORT CONTROLS -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center bg-zinc-950/80 p-3 rounded-lg border border-zinc-900">
+                    <!-- Transport Buttons -->
+                    <div class="md:col-span-4 flex items-center justify-start gap-2.5">
+                        <button id="btn-play" class="w-10 h-8 rounded bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 border border-emerald-500/30 flex items-center justify-center transition-all">
+                            ▶
+                        </button>
+                        <button id="btn-stop" class="w-10 h-8 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-400 border border-zinc-800 flex items-center justify-center transition-all">
+                            ■
+                        </button>
+                        <button id="btn-clear-grid" class="w-10 h-8 rounded bg-zinc-900 hover:bg-red-950/20 hover:text-red-400 text-zinc-500 border border-zinc-800 flex items-center justify-center text-xs font-mono-tech transition-all">
+                            Cero
+                        </button>
+                    </div>
+
+                    <!-- BPM -->
+                    <div class="md:col-span-4 text-center">
+                        <span class="text-[9px] font-mono-tech text-zinc-500 block">BPM</span>
+                        <div class="flex items-center justify-center gap-2">
+                            <input type="range" id="param-bpm" min="40" max="180" step="1" value="90" class="w-20 h-1">
+                            <span class="text-xs font-mono-tech text-emerald-400 font-bold" id="bpm-val">90</span>
+                        </div>
+                    </div>
+
+                    <!-- Step length selector -->
+                    <div class="md:col-span-4 text-right">
+                        <span class="text-[9px] font-mono-tech text-zinc-500 block">PASOS (STEPS)</span>
+                        <select id="param-steps-count" class="bg-zinc-900 border border-zinc-800 p-1 rounded text-xs font-mono-tech text-white focus:outline-none focus:border-amber-500">
+                            <option value="8">8 Pasos</option>
+                            <option value="12">12 Pasos</option>
+                            <option value="14" selected>14 Pasos</option>
+                            <option value="16">16 Pasos</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- THE MORPH / GAME OF LIFE CONTROLS -->
+            <div class="copper-panel p-4 rounded-xl flex flex-col justify-between">
+                <div>
+                    <h2 class="text-xs font-semibold tracking-wider text-emerald-400 uppercase font-mono-tech mb-2">Algoritmos de Mutación (Morph)</h2>
+                    <p class="text-[10px] text-zinc-500 mb-3">Conway's Game of Life automatiza la activación y desactivación procedural de las células en cada paso.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <!-- Type Selection -->
+                    <div class="md:col-span-5 flex flex-col gap-2">
+                        <span class="text-[9px] font-mono-tech text-zinc-500 uppercase">Tipo de Mutación</span>
+                        <div class="grid grid-cols-3 gap-1 bg-zinc-900 p-1 rounded border border-zinc-800">
+                            <button id="morph-off" class="py-1 text-[9px] font-mono-tech rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">OFF</button>
+                            <button id="morph-rand" class="py-1 text-[9px] font-mono-tech rounded text-zinc-500 hover:text-zinc-300">RAND</button>
+                            <button id="morph-life" class="py-1 text-[9px] font-mono-tech rounded text-zinc-500 hover:text-zinc-300">LIFE</button>
+                        </div>
+                        
+                        <!-- Rule Select -->
+                        <div class="mt-2" id="life-rule-container" style="display:none;">
+                            <span class="text-[9px] font-mono-tech text-zinc-500 uppercase block mb-1">Regla Conway (Life-Like)</span>
+                            <select id="param-life-rule" class="w-full bg-zinc-900 border border-zinc-800 p-1.5 rounded text-xs font-mono-tech text-zinc-300 focus:outline-none focus:border-emerald-500">
+                                <option value="conway" selected>Conway's Game of Life (B3/S23)</option>
+                                <option value="highlife">HighLife (B36/S23)</option>
+                                <option value="seeds">Seeds (B2/S)</option>
+                                <option value="daynight">Day & Night (B3678/S34678)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Sliders de Mutación -->
+                    <div class="md:col-span-7 grid grid-cols-3 gap-3">
+                        <!-- Chance -->
+                        <div class="text-center flex flex-col justify-between">
+                            <span class="text-[9px] font-mono-tech text-zinc-500 block mb-1">PROBABILIDAD</span>
+                            <input type="range" id="param-chance" min="0" max="100" value="30" class="w-full h-1 my-2">
+                            <span class="text-[10px] font-mono-tech text-emerald-400 font-bold" id="chance-val">30%</span>
+                        </div>
+                        <!-- Max DX -->
+                        <div class="text-center flex flex-col justify-between">
+                            <span class="text-[9px] font-mono-tech text-zinc-500 block mb-1">MAX ΔX</span>
+                            <input type="range" id="param-max-dx" min="1" max="8" value="4" class="w-full h-1 my-2">
+                            <span class="text-[10px] font-mono-tech text-emerald-400 font-bold" id="max-dx-val">4px</span>
+                        </div>
+                        <!-- Max DY -->
+                        <div class="text-center flex flex-col justify-between">
+                            <span class="text-[9px] font-mono-tech text-zinc-500 block mb-1">MAX ΔY</span>
+                            <input type="range" id="param-max-dy" min="1" max="10" value="8" class="w-full h-1 my-2">
+                            <span class="text-[10px] font-mono-tech text-emerald-400 font-bold" id="max-dy-val">8px</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seed and Evolve Buttons -->
+                <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-zinc-900/50">
+                    <button id="btn-seed" class="py-1.5 text-[10px] rounded bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 text-amber-400 font-mono-tech transition-all">Sembrar Celulas (Random)</button>
+                    <button id="btn-evolve" class="py-1.5 text-[10px] rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 font-mono-tech transition-all">Evolucionar un Paso (Manual)</button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- RIGHT COLUMN: MODULAR SYNTH PANEL WITH TABS (5 cols) -->
+        <section class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- SYNTH CONTROL BLOCK -->
+            <div class="copper-panel p-5 rounded-xl flex-grow flex flex-col justify-between min-h-[480px]">
+                
+                <!-- NAVIGATION TABS -->
+                <div class="grid grid-cols-5 gap-1 bg-black/60 p-1 rounded-lg border border-zinc-900 mb-4 text-center">
+                    <button id="tab-osc" class="py-1 text-[9px] font-mono-tech rounded bg-zinc-900 text-white font-bold">OSC/AMP</button>
+                    <button id="tab-lfo" class="py-1 text-[9px] font-mono-tech rounded text-zinc-500 hover:text-white">LFO</button>
+                    <button id="tab-fx" class="py-1 text-[9px] font-mono-tech rounded text-zinc-500 hover:text-white">FX</button>
+                    <button id="tab-seq" class="py-1 text-[9px] font-mono-tech rounded text-zinc-500 hover:text-white">SCAL</button>
+                    <button id="tab-prst" class="py-1 text-[9px] font-mono-tech rounded text-zinc-500 hover:text-white">WAVE</button>
+                </div>
+
+                <!-- PANEL CONTENTS -->
+                <div class="flex-grow flex flex-col justify-between">
+                    
+                    <!-- TAB 1: OSCILLATORS AND AMP ENVELOPE (DEFAULT) -->
+                    <div id="panel-osc" class="flex flex-col gap-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- OSC1 -->
+                            <div class="bg-black/20 p-3 rounded-lg border border-zinc-900">
+                                <span class="text-[9px] font-mono-tech text-zinc-500 block mb-1">OSCILADOR 1 (WAVE)</span>
+                                <div class="flex flex-col gap-2">
+                                    <div class="flex justify-between items-center text-[10px]">
+                                        <span>NIVEL:</span>
+                                        <span id="osc1-level-val" class="font-bold text-emerald-400">80%</span>
+                                    </div>
+                                    <input type="range" id="param-osc1-level" min="0" max="100" value="80" class="w-full h-1">
+                                    
+                                    <div class="flex justify-between items-center text-[10px]">
+                                        <span>OCTAVA:</span>
+                                        <select id="param-osc1-octave" class="bg-zinc-900 border border-zinc-800 text-[10px] p-0.5 rounded text-white focus:outline-none">
+                                            <option value="-1">32'</option>
+                                            <option value="0" selected>16'</option>
+                                            <option value="1">8'</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- OSC2 -->
+                            <div class="bg-black/20 p-3 rounded-lg border border-zinc-900">
+                                <span class="text-[9px] font-mono-tech text-zinc-500 block mb-1">OSCILADOR 2 (SUPP)</span>
+                                <div class="flex flex-col gap-2">
+                                    <div class="flex justify-between items-center text-[10px]">
+                                        <span>NIVEL:</span>
+                                        <span id="osc2-level-val" class="font-bold text-emerald-400">40%</span>
+                                    </div>
+                                    <input type="range" id="param-osc2-level" min="0" max="100" value="40" class="w-full h-1">
+                                    
+                                    <div class="flex justify-between items-center text-[10px]">
+                                        <span>DESAFINACIÓN:</span>
+                                        <span id="osc2-detune-val" class="text-zinc-500">-12ct</span>
+                                    </div>
+                                    <input type="range" id="param-osc2-detune" min="-50" max="50" value="-12" class="w-full h-1">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AMP ENVELOPE (ADSR) -->
+                        <div class="bg-zinc-900/20 p-3 rounded-lg border border-zinc-900">
+                            <span class="text-[9px] font-mono-tech text-zinc-500 block mb-2">AMP ENVELOPE (ADSR)</span>
+                            <div class="grid grid-cols-4 gap-2 text-center">
+                                <div>
+                                    <span class="text-[8px] font-mono-tech text-zinc-500 block">ATTACK</span>
+                                    <input type="range" id="adsr-a" min="0.01" max="4.0" step="0.05" value="1.50" class="w-full h-1 my-1">
+                                    <span class="text-[9px] font-mono-tech text-emerald-400 font-bold" id="adsr-a-val">1.50s</span>
+                                </div>
+                                <div>
+                                    <span class="text-[8px] font-mono-tech text-zinc-500 block">DECAY</span>
+                                    <input type="range" id="adsr-d" min="0.05" max="4.0" step="0.05" value="2.00" class="w-full h-1 my-1">
+                                    <span class="text-[9px] font-mono-tech text-emerald-400 font-bold" id="adsr-d-val">2.00s</span>
+                                </div>
+                                <div>
+                                    <span class="text-[8px] font-mono-tech text-zinc-500 block">SUSTAIN</span>
+                                    <input type="range" id="adsr-s" min="0" max="100" step="5" value="80" class="w-full h-1 my-1">
+                                    <span class="text-[9px] font-mono-tech text-emerald-400 font-bold" id="adsr-s-val">80%</span>
+                                </div>
+                                <div>
+                                    <span class="text-[8px] font-mono-tech text-zinc-500 block">RELEASE</span>
+                                    <input type="range" id="adsr-r" min="0.1" max="8.0" step="0.1" value="4.5" class="w-full h-1 my-1">
+                                    <span class="text-[9px] font-mono-tech text-emerald-400 font-bold" id="adsr-r-val">4.50s</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: LFO & FILTER -->
+                    <div id="panel-lfo" class="flex flex-col gap-4" style="display:none;">
+                        <div>
+                            <div class="flex justify-between items-center text-xs font-mono-tech mb-1.5">
+                                <span class="text-zinc-400">LFO RATE:</span>
+                                <span class="text-emerald-400 font-bold" id="lfo-rate-val">0.10 Hz</span>
+                            </div>
+                            <input type="range" id="param-lfo-rate" min="0.01" max="2.0" step="0.01" value="0.10" class="w-full h-1">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center text-xs font-mono-tech mb-1.5">
+                                <span class="text-zinc-400">LFO CUTOFF DEPTH:</span>
+                                <span class="text-emerald-400 font-bold" id="lfo-depth-val">75%</span>
+                            </div>
+                            <input type="range" id="param-lfo-depth" min="0" max="100" step="1" value="75" class="w-full h-1">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center text-xs font-mono-tech mb-1.5">
+                                <span class="text-zinc-400">FILTER RESONANCE (Q):</span>
+                                <span class="text-emerald-400 font-bold" id="filter-q-val">5.0</span>
+                            </div>
+                            <input type="range" id="param-filter-q" min="1.0" max="15.0" step="0.5" value="5.0" class="w-full h-1">
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: FX SPACE (REVERB / DELAY) -->
+                    <div id="panel-fx" class="flex flex-col gap-4" style="display:none;">
+                        <div>
+                            <div class="flex justify-between items-center text-xs font-mono-tech mb-1.5">
+                                <span class="text-zinc-400">AMBIENT DELAY TIME:</span>
+                                <span class="text-emerald-400 font-bold" id="delay-time-val">650 ms</span>
+                            </div>
+                            <input type="range" id="param-delay-time" min="100" max="1500" step="10" value="650" class="w-full h-1">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <div class="flex justify-between items-center text-[10px] font-mono-tech mb-1">
+                                    <span>DELAY FEEDBACK:</span>
+                                    <span id="delay-fb-val">55%</span>
+                                </div>
+                                <input type="range" id="param-delay-fb" min="0" max="95" value="55" class="w-full h-1">
+                            </div>
+                            <div>
+                                <div class="flex justify-between items-center text-[10px] font-mono-tech mb-1">
+                                    <span>DELAY MIX:</span>
+                                    <span id="delay-mix-val">40%</span>
+                                </div>
+                                <input type="range" id="param-delay-mix" min="0" max="100" value="40" class="w-full h-1">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center text-xs font-mono-tech mb-1.5">
+                                <span class="text-zinc-400">AMBIENT REVERB (ESPACIAL):</span>
+                                <span class="text-emerald-400 font-bold" id="reverb-mix-val">60%</span>
+                            </div>
+                            <input type="range" id="param-reverb-mix" min="0" max="100" value="60" class="w-full h-1">
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: SCALE & TUNER -->
+                    <div id="panel-seq" class="flex flex-col gap-4" style="display:none;">
+                        <div class="grid grid-cols-2 gap-3 text-xs font-mono-tech">
+                            <div>
+                                <span class="text-[10px] text-zinc-500 block mb-1">TONALIDAD RAÍZ</span>
+                                <select id="ctrl-root" class="w-full bg-zinc-900 border border-zinc-800 p-1.5 rounded focus:outline-none text-white focus:border-emerald-500">
+                                    <option value="A">La (A)</option>
+                                    <option value="C">Do (C)</option>
+                                    <option value="D">Re (D)</option>
+                                    <option value="E">Mi (E)</option>
+                                    <option value="F" selected>Fa (F)</option>
+                                    <option value="G">Sol (G)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-zinc-500 block mb-1">ESCALA AMBIENT</span>
+                                <select id="ctrl-scale" class="w-full bg-zinc-900 border border-zinc-800 p-1.5 rounded focus:outline-none text-white focus:border-emerald-500">
+                                    <option value="byzantine" selected>Bizantina (Byzantine)</option>
+                                    <option value="phrygian">Frigia (Phrygian)</option>
+                                    <option value="minor">Menor Pentatónica</option>
+                                    <option value="major">Mayor Natural</option>
+                                    <option value="hirajoshi">Hirajoshi (Japonesa)</option>
+                                    <option value="hindu">Hindú (Mayor b6)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- LIST OF CURRENT ACTIVE SCALE NOTES -->
+                        <div class="bg-black/40 border border-zinc-900 p-3 rounded-lg text-[9px] font-mono-tech">
+                            <span class="text-zinc-500 block mb-2">NOTAS MAPEADAS EN LA GRILLA (DE ARRIBA HACIA ABAJO):</span>
+                            <div class="grid grid-cols-5 gap-1.5 text-center text-emerald-400" id="scale-notes-display">
+                                <!-- Generado dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 5: WAVETABLE PRESETS & DRAW CANVAS -->
+                    <div id="panel-prst" class="flex flex-col gap-2" style="display:none;">
+                        <div class="flex justify-between items-center text-[10px] font-mono-tech">
+                            <span class="text-zinc-500">WAVETABLE VECTOR:</span>
+                            <div class="flex gap-1.5">
+                                <button id="btn-normalize" class="text-emerald-400 hover:underline">Norm</button>
+                                <button id="btn-clear-wave" class="text-red-400 hover:underline">Cero</button>
+                            </div>
+                        </div>
+
+                        <!-- Mini Canvas for Wavetable Preview and Drawing -->
+                        <div class="relative w-full h-24 bg-black/40 border border-zinc-900 rounded overflow-hidden">
+                            <canvas id="mini-wave-canvas" class="absolute inset-0 w-full h-full cursor-ns-resize"></canvas>
+                        </div>
+
+                        <!-- Textarea for manual vector entry -->
+                        <div>
+                            <div class="flex justify-between items-center text-[9px] font-mono-tech mb-1">
+                                <span class="text-zinc-500">VALORES MANUALES (COMAS):</span>
+                                <button id="btn-parse-wave" class="text-emerald-400 hover:underline font-bold">Actualizar</button>
+                            </div>
+                            <textarea id="raw-values-input" rows="2" class="w-full bg-zinc-950 border border-zinc-900 rounded p-1 text-[9px] font-mono-tech text-emerald-500 focus:outline-none focus:border-emerald-500 leading-normal resize-none"></textarea>
+                        </div>
+
+                        <!-- Preset Buttons -->
+                        <div class="grid grid-cols-3 gap-1.5 pt-1">
+                            <button id="btn-atoyac" class="py-1 text-[9px] rounded bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 text-amber-400 font-mono-tech transition-all">Nube Atoyac</button>
+                            <button id="btn-toxic" class="py-1 text-[9px] rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 font-mono-tech transition-all">Lodo Plomo</button>
+                            <button id="btn-sine" class="py-1 text-[9px] rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 font-mono-tech transition-all">Seno Puro</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- SPECTROMETER / OSCILLOSCOPE OF DETRITUS -->
+                <div class="mt-4 pt-3 border-t border-zinc-900/50">
+                    <span class="text-[9px] font-mono-tech text-zinc-500 block mb-1">Análisis Espectral del Ecosistema</span>
+                    <div class="h-16 bg-black rounded-lg border border-zinc-900 relative overflow-hidden">
+                        <canvas id="scope-canvas" class="absolute inset-0 w-full h-full"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-zinc-900 bg-zinc-950/30 py-4 px-6 text-center text-[10px] text-zinc-700">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <p>Falso volumen © 2026. Proyecto apoyado por el programa Jóvenes Creadores.</p>
+            <p class="font-mono-tech text-[9px]">Sonificación modular celular desde el río Atoyac.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Datos de Nube de Palabras comunitarias de la imagen de referencia (23 puntos)
+        const PRESET_ATOYAC = [
+            0.0, 0.125, 0.700, 0.090, -1.000, -0.010, -0.500, 
+            0.0, 0.950, 0.200, 0.100, 0.075, -0.900, -0.040, 
+            -0.060, -0.050, 0.0, 0.800, 0.150, -0.650, -0.600, 
+            -0.025, 0.0
+        ];
+
+        const PRESET_TOXIC = [
+            0.0, 0.45, 0.90, 0.75, 0.10, -0.30, -0.85, -0.95, 
+            -0.50, -0.10, 0.25, 0.0
+        ];
+
+        const NOTES_C = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+        
+        const SCALE_INTERVALS = {
+            byzantine: [0, 1, 4, 5, 7, 8, 11, 12, 13, 16], // 10 grados para las 10 filas
+            phrygian: [0, 1, 3, 5, 7, 8, 10, 12, 13, 15],
+            minor: [0, 3, 5, 7, 10, 12, 15, 17, 19, 22], // Pentatónica Menor
+            major: [0, 2, 4, 5, 7, 9, 11, 12, 14, 16],
+            hirajoshi: [0, 2, 3, 7, 8, 12, 14, 15, 19, 20], // Hirajoshi tradicional de 5 notas extendida
+            hindu: [0, 2, 4, 5, 7, 8, 10, 12, 14, 16] // Aeolian dominant / Raga Hindu
+        };
+
+        // Estado Global de la App
+        let state = {
+            waveformPoints: [...PRESET_ATOYAC],
+            audioCtx: null,
+            isPlaying: false,
+            bpm: 90,
+            stepIndex: 0,
+            stepsCount: 14, // Por defecto 14 como en la imagen
+            rowsCount: 10, // 10 filas de la grilla
+            grid: [], // Matriz de booleanos (rowsCount x 16 máx)
+            morphType: 'OFF', // 'OFF', 'RAND', 'LIFE'
+            lifeRule: 'conway',
+            chance: 30,
+            maxDx: 4,
+            maxDy: 8,
+            rootNote: 'F',
+            scaleType: 'byzantine',
+            scaleFrequencies: [],
+            generation: 0,
+
+            // Parámetros de Síntesis
+            osc1Level: 0.8,
+            osc1Octave: 0,
+            osc2Level: 0.4,
+            osc2Detune: -12, // centésimas
+
+            // ADSR Envolvente
+            adsr: {
+                attack: 1.5,
+                decay: 2.0,
+                sustain: 80, // %
+                release: 4.5
+            },
+
+            // LFO y Filtro
+            lfoRate: 0.10,
+            lfoDepth: 75,
+            filterQ: 5.0,
+
+            // FX
+            delayTime: 650, // ms
+            delayFeedback: 0.55,
+            delayMix: 0.40,
+            reverbMix: 0.60,
+
+            // Nodos del Motor Web Audio
+            masterGain: null,
+            analyser: null,
+            delayNode: null,
+            delayGain: null,
+            delayFeedbackNode: null,
+            reverbNode: null,
+            reverbGain: null,
+
+            // Programador de tiempos
+            nextNoteTime: 0.0,
+            scheduleAheadTime: 0.1,
+            activeDragPoint: -1
+        };
+
+        // UI Canvas y Elementos
+        const miniWaveCanvas = document.getElementById('mini-wave-canvas');
+        const miniWaveCtx = miniWaveCanvas.getContext('2d');
+        const scopeCanvas = document.getElementById('scope-canvas');
+        const scopeCtx = scopeCanvas.getContext('2d');
+
+        // Inicializar Matriz de Celdas (vacía por defecto)
+        function initGrid() {
+            state.grid = [];
+            for (let r = 0; r < state.rowsCount; r++) {
+                state.grid.push(new Array(16).fill(false));
+            }
+        }
+
+        // Calcular frecuencias de la escala
+        function updateScaleNotes() {
+            let rootIdx = NOTES_C.indexOf(state.rootNote);
+            let intervals = SCALE_INTERVALS[state.scaleType] || SCALE_INTERVALS.byzantine;
+            state.scaleFrequencies = [];
+
+            // Generar 10 notas basadas en la escala y fundamental (La nota 0 es la más baja)
+            for (let i = 0; i < state.rowsCount; i++) {
+                let interval = intervals[i] || 0;
+                let midiNum = 36 + rootIdx + interval; // Comenzamos en la octava 3
+                let hz = 440 * Math.pow(2, (midiNum - 69) / 12);
+                let noteName = `${NOTES_C[(rootIdx + interval) % 12]}${Math.floor(midiNum / 12) - 1}`;
+                state.scaleFrequencies.push({ hz: hz, name: noteName });
+            }
+
+            // Actualizar vista de notas de la escala en la interfaz
+            const container = document.getElementById('scale-notes-display');
+            container.innerHTML = '';
+            // Se muestran de arriba hacia abajo (reversa)
+            for (let i = state.rowsCount - 1; i >= 0; i--) {
+                const badge = document.createElement('div');
+                badge.className = "bg-zinc-900 border border-zinc-800 py-1 rounded text-[8px]";
+                badge.innerText = state.scaleFrequencies[i].name;
+                container.appendChild(badge);
+            }
+        }
+
+        // Dibujar la grilla del secuenciador
+        function drawGridUI() {
+            const container = document.getElementById('ambient-matrix-grid');
+            container.innerHTML = '';
+            // Configurar columnas dinámicamente en el CSS Grid
+            container.style.gridTemplateColumns = `repeat(${state.stepsCount}, minmax(0, 1fr))`;
+
+            // Construir la grilla (de la fila más alta a la más baja)
+            for (let r = state.rowsCount - 1; r >= 0; r--) {
+                for (let c = 0; c < state.stepsCount; c++) {
+                    const cell = document.createElement('button');
+                    cell.id = `cell-${r}-${c}`;
+                    
+                    // Gradiente cromático responsivo según el registro de la fila
+                    let baseClass = "grid-cell w-full border border-black/80 rounded transition-all duration-100 ";
+                    if (state.grid[r][c]) {
+                        // Célula activa: Color de fósforo brillante (Cyan -> Verde -> Amarillo)
+                        if (r >= 7) {
+                            baseClass += "bg-cyan-400 shadow-[0_0_8px_#22d3ee]";
+                        } else if (r >= 4) {
+                            baseClass += "bg-emerald-400 shadow-[0_0_8px_#34d399]";
+                        } else {
+                            baseClass += "bg-yellow-400 shadow-[0_0_8px_#facc15]";
+                        }
+                    } else {
+                        // Célula inactiva: Gradiente sutil apagado para mantener la coherencia con el fondo
+                        if (r >= 7) {
+                            baseClass += "bg-cyan-950/20 hover:bg-cyan-900/30";
+                        } else if (r >= 4) {
+                            baseClass += "bg-emerald-950/20 hover:bg-emerald-900/30";
+                        } else {
+                            baseClass += "bg-yellow-950/10 hover:bg-yellow-900/20";
+                        }
+                    }
+
+                    cell.className = baseClass;
+                    cell.addEventListener('mousedown', () => {
+                        state.grid[r][c] = !state.grid[r][c];
+                        drawGridUI();
+                    });
+
+                    container.appendChild(cell);
+                }
+            }
+        }
+
+        // Sembrar células de manera aleatoria basada en la "Probabilidad"
+        function seedCells() {
+            for (let r = 0; r < state.rowsCount; r++) {
+                for (let c = 0; c < state.stepsCount; c++) {
+                    // Solo sembrar dentro de los límites de Max ΔX y Max ΔY
+                    if (c < state.maxDx && r < state.maxDy) {
+                        state.grid[r][c] = (Math.random() * 100 < state.chance);
+                    } else {
+                        state.grid[r][c] = false;
+                    }
+                }
+            }
+            state.generation = 0;
+            document.getElementById('generation-counter').innerText = `Generación: ${state.generation}`;
+            drawGridUI();
+        }
+
+        // Lógica de evolución de Conway's Game of Life
+        function evolveLife() {
+            let nextGen = [];
+            for (let r = 0; r < state.rowsCount; r++) {
+                nextGen.push(new Array(state.stepsCount).fill(false));
+            }
+
+            for (let r = 0; r < state.rowsCount; r++) {
+                for (let c = 0; c < state.stepsCount; c++) {
+                    let liveNeighbors = 0;
+                    
+                    // Analizar los 8 vecinos de Moore
+                    for (let i = -1; i <= 1; i++) {
+                        for (let j = -1; j <= 1; j++) {
+                            if (i === 0 && j === 0) continue;
+                            let nr = r + i;
+                            let nc = c + j;
+                            
+                            // Comportamiento toroidal (bordes conectados)
+                            if (nr < 0) nr = state.rowsCount - 1;
+                            if (nr >= state.rowsCount) nr = 0;
+                            if (nc < 0) nc = state.stepsCount - 1;
+                            if (nc >= state.stepsCount) nc = 0;
+
+                            if (state.grid[nr][nc]) liveNeighbors++;
+                        }
+                    }
+
+                    // Aplicar regla elegida
+                    let isAlive = state.grid[r][c];
+                    if (state.lifeRule === 'conway') {
+                        if (isAlive && (liveNeighbors === 2 || liveNeighbors === 3)) nextGen[r][c] = true;
+                        else if (!isAlive && liveNeighbors === 3) nextGen[r][c] = true;
+                    } else if (state.lifeRule === 'highlife') {
+                        if (isAlive && (liveNeighbors === 2 || liveNeighbors === 3)) nextGen[r][c] = true;
+                        else if (!isAlive && (liveNeighbors === 3 || liveNeighbors === 6)) nextGen[r][c] = true;
+                    } else if (state.lifeRule === 'seeds') {
+                        if (!isAlive && liveNeighbors === 2) nextGen[r][c] = true;
+                    } else if (state.lifeRule === 'daynight') {
+                        const sRule = [3, 4, 6, 7, 8];
+                        const bRule = [3, 6, 7, 8];
+                        if (isAlive && sRule.includes(liveNeighbors)) nextGen[r][c] = true;
+                        else if (!isAlive && bRule.includes(liveNeighbors)) nextGen[r][c] = true;
+                    }
+                }
+            }
+
+            state.grid = nextGen;
+            state.generation++;
+            document.getElementById('generation-counter').innerText = `Generación: ${state.generation}`;
+        }
+
+        // Mutación Rándom (RAND)
+        function evolveRandom() {
+            for (let r = 0; r < state.rowsCount; r++) {
+                for (let c = 0; c < state.stepsCount; c++) {
+                    if (c < state.maxDx && r < state.maxDy) {
+                        if (Math.random() * 100 < (100 - state.chance) * 0.1) { // Pequeña probabilidad de mutación
+                            state.grid[r][c] = !state.grid[r][c];
+                        }
+                    }
+                }
+            }
+        }
+
+        // MOTOR DE AUDIO (WEB AUDIO API)
+        function initAudio() {
+            if (state.audioCtx) return;
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                state.audioCtx = new AudioContextClass();
+
+                // Nodo maestro
+                state.masterGain = state.audioCtx.createGain();
+                state.masterGain.gain.setValueAtTime(0.7, state.audioCtx.currentTime);
+
+                // Analizador espectral
+                state.analyser = state.audioCtx.createAnalyser();
+                state.analyser.fftSize = 512;
+
+                // NODO DELAY ESTÉREO AMBIENT
+                state.delayNode = state.audioCtx.createDelay(2.0);
+                state.delayNode.delayTime.setValueAtTime(state.delayTime / 1000, state.audioCtx.currentTime);
+                state.delayGain = state.audioCtx.createGain();
+                state.delayGain.gain.setValueAtTime(state.delayMix, state.audioCtx.currentTime);
+                state.delayFeedbackNode = state.audioCtx.createGain();
+                state.delayFeedbackNode.gain.setValueAtTime(state.delayFeedback, state.audioCtx.currentTime);
+
+                state.delayNode.connect(state.delayFeedbackNode);
+                state.delayFeedbackNode.connect(state.delayNode); // Retroalimentación
+
+                // NODO REVERB ESPACIAL LUSH
+                state.reverbNode = state.audioCtx.createConvolver();
+                state.reverbGain = state.audioCtx.createGain();
+                state.reverbGain.gain.setValueAtTime(state.reverbMix, state.audioCtx.currentTime);
+                createReverbImpulse();
+
+                // Conexiones de la matriz
+                state.masterGain.connect(state.analyser);
+                state.masterGain.connect(state.delayNode);
+                state.delayFeedbackNode.connect(state.analyser);
+                state.masterGain.connect(state.reverbNode);
+                state.reverbNode.connect(state.reverbGain);
+                state.reverbGain.connect(state.analyser);
+                state.analyser.connect(state.audioCtx.destination);
+
+                state.nextNoteTime = state.audioCtx.currentTime;
+                schedulerLoop();
+            } catch(e) {
+                console.error("No se pudo iniciar el Web Audio API:", e);
+            }
+        }
+
+        function createReverbImpulse() {
+            if (!state.audioCtx) return;
+            const rate = state.audioCtx.sampleRate;
+            const len = rate * 4.0; // Reverb masivo de 4 segundos para música ambient
+            const buffer = state.audioCtx.createBuffer(2, len, rate);
+            for (let channel = 0; channel < 2; channel++) {
+                const data = buffer.getChannelData(channel);
+                for (let i = 0; i < len; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5); // Decaimiento exponencial suave
+                }
+            }
+            state.reverbNode.buffer = buffer;
+        }
+
+        // Bucle del secuenciador de tiempo real
+        function schedulerLoop() {
+            if (!state.isPlaying) return;
+            while (state.nextNoteTime < state.audioCtx.currentTime + state.scheduleAheadTime) {
+                scheduleStep(state.stepIndex, state.nextNoteTime);
+                advanceStep();
+            }
+            setTimeout(schedulerLoop, 25);
+        }
+
+        function advanceStep() {
+            const secondsPerBeat = 60.0 / state.bpm;
+            const stepDuration = secondsPerBeat / 2; // Corcheas (8th notes)
+            state.nextNoteTime += stepDuration;
+
+            // Avanzar cursor de paso
+            state.stepIndex = (state.stepIndex + 1) % state.stepsCount;
+
+            // Si vuelve al inicio de la barra y la mutación está activa
+            if (state.stepIndex === 0) {
+                if (state.morphType === 'LIFE') {
+                    evolveLife();
+                    drawGridUI();
+                } else if (state.morphType === 'RAND') {
+                    evolveRandom();
+                    drawGridUI();
+                }
+            }
+        }
+
+        // Programar sonidos y disparar el envolvente ADSR de forma polifónica
+        function scheduleStep(step, time) {
+            if (!state.audioCtx) return;
+
+            // Encontrar qué células están vivas/activas en este paso (columna)
+            let activeNotes = [];
+            for (let r = 0; r < state.rowsCount; r++) {
+                if (state.grid[r][step]) {
+                    activeNotes.push(r);
+                }
+            }
+
+            // Animación del cursor en la UI
+            const delayToVisual = (time - state.audioCtx.currentTime) * 1000;
+            setTimeout(() => { highlightPlayheadUI(step); }, Math.max(0, delayToVisual));
+
+            if (activeNotes.length === 0) return;
+
+            // Disparar polifónicamente cada nota activa
+            activeNotes.forEach(rowIdx => {
+                const freqObj = state.scaleFrequencies[rowIdx];
+                if (!freqObj) return;
+
+                // Frecuencia base corregida por la octava elegida en el OSC1
+                let f1 = freqObj.hz * Math.pow(2, state.osc1Octave);
+                // Frecuencia desafinada para el OSC2
+                let f2 = f1 * Math.pow(2, state.osc2Detune / 1200);
+
+                // Crear osciladores
+                const osc1 = state.audioCtx.createOscillator();
+                const osc2 = state.audioCtx.createOscillator();
+
+                const osc1Gain = state.audioCtx.createGain();
+                const osc2Gain = state.audioCtx.createGain();
+                const voiceGain = state.audioCtx.createGain();
+                const filter = state.audioCtx.createBiquadFilter();
+
+                // Construir la PeriodicWave a partir de tu tabla de ondas procedural
+                const real = new Float32Array(state.waveformPoints.length);
+                const imag = new Float32Array(state.waveformPoints.length);
+                for (let i = 0; i < state.waveformPoints.length; i++) {
+                    real[i] = state.waveformPoints[i];
+                    imag[i] = 0.0;
+                }
+                const waveTable = state.audioCtx.createPeriodicWave(real, imag, {disableNormalization: false});
+
+                // OSC 1 Config
+                osc1.setPeriodicWave(waveTable);
+                osc1.frequency.setValueAtTime(f1, time);
+                osc1Gain.gain.setValueAtTime(state.osc1Level, time);
+
+                // OSC 2 Config
+                osc2.type = 'triangle'; // Onda triangular suave de soporte armónico
+                osc2.frequency.setValueAtTime(f2, time);
+                osc2Gain.gain.setValueAtTime(state.osc2Level, time);
+
+                // Filtro modulado por el LFO
+                filter.type = 'lowpass';
+                filter.Q.setValueAtTime(state.filterQ, time);
+                
+                // Modulación logarítmica del filtro de corte mediante el LFO hídrico
+                const lfoFreq = state.lfoRate;
+                const lfoValue = Math.sin(2 * Math.PI * lfoFreq * time);
+                const baseCutoff = f1 * 1.5;
+                const octaveRange = (state.lfoDepth / 100) * 3;
+                const cutoff = baseCutoff * Math.pow(2, octaveRange * lfoValue);
+                filter.frequency.setValueAtTime(Math.max(50, cutoff), time);
+
+                // Envolvente de volumen ADSR (Asegura curvas largas perfectas para música ambient)
+                const attack = state.adsr.attack;
+                const decay = state.adsr.decay;
+                const sustain = state.adsr.sustain / 100;
+                const release = state.adsr.release;
+
+                const maxVolume = 0.15; // Evita distorsiones polifónicas
+                voiceGain.gain.setValueAtTime(0.0001, time);
+                voiceGain.gain.linearRampToValueAtTime(maxVolume, time + attack);
+                voiceGain.gain.exponentialRampToValueAtTime(Math.max(0.0001, maxVolume * sustain), time + attack + decay);
+
+                // Cierre y liberación del sonido
+                const duration = 1.0; // Duración base del paso
+                const releaseStart = time + duration;
+                voiceGain.gain.setValueAtTime(Math.max(0.0001, maxVolume * sustain), releaseStart);
+                voiceGain.gain.exponentialRampToValueAtTime(0.0001, releaseStart + release);
+
+                // Conexiones de la voz
+                osc1.connect(osc1Gain);
+                osc2.connect(osc2Gain);
+                osc1Gain.connect(filter);
+                osc2Gain.connect(filter);
+                filter.connect(voiceGain);
+                voiceGain.connect(state.masterGain);
+
+                // Encendido y apagado de los osciladores
+                osc1.start(time);
+                osc2.start(time);
+                osc1.stop(releaseStart + release + 0.5);
+                osc2.stop(releaseStart + release + 0.5);
+            });
+        }
+
+        // Iluminación responsiva del Playhead en la UI
+        function highlightPlayheadUI(currentStep) {
+            for (let c = 0; c < state.stepsCount; c++) {
+                for (let r = 0; r < state.rowsCount; r++) {
+                    const cell = document.getElementById(`cell-${r}-${c}`);
+                    if (!cell) continue;
+
+        // Helper to update textarea representation
+        function updateRawTextarea() {
+            const textarea = document.getElementById('raw-values-input');
+            if (textarea) {
+                textarea.value = state.waveformPoints.map(v => v.toFixed(3)).join(', ');
+            }
+        }
+
+        // Canvas: RENDER DEL MINICOLOSCOPIO DE LA TABLA DE ONDAS (WAVETABLE)
+        function drawMiniWaveCanvas() {
+            requestAnimationFrame(drawMiniWaveCanvas);
+            const w = miniWaveCanvas.width = miniWaveCanvas.parentElement.clientWidth;
+            const h = miniWaveCanvas.height = miniWaveCanvas.parentElement.clientHeight;
+            miniWaveCtx.clearRect(0, 0, w, h);
+
+            // Línea central de referencia
+            miniWaveCtx.strokeStyle = 'rgba(255,255,255,0.05)';
+            miniWaveCtx.beginPath();
+            miniWaveCtx.moveTo(0, h / 2);
+            miniWaveCtx.lineTo(w, h / 2);
+            miniWaveCtx.stroke();
+
+            const pts = state.waveformPoints;
+            const size = pts.length;
+            const getX = (i) => (i / (size - 1)) * w;
+            const getY = (val) => ((1.0 - val) / 2.0) * h;
+
+            // Dibujar la curva
+            miniWaveCtx.beginPath();
+            miniWaveCtx.moveTo(getX(0), getY(pts[0]));
+            for (let i = 1; i < size; i++) {
+                miniWaveCtx.lineTo(getX(i), getY(pts[i]));
+            }
+            miniWaveCtx.strokeStyle = '#10b981';
+            miniWaveCtx.lineWidth = 2.0;
+            miniWaveCtx.stroke();
+
+            // Dibujar los nodos táctiles
+            for (let i = 0; i < size; i++) {
+                const px = getX(i);
+                const py = getY(pts[i]);
+                miniWaveCtx.fillStyle = i === state.activeDragPoint ? '#ffffff' : '#f59e0b';
+                miniWaveCtx.beginPath();
+                miniWaveCtx.arc(px, py, i === state.activeDragPoint ? 5 : 3.5, 0, Math.PI * 2);
+                miniWaveCtx.fill();
+            }
+        }
+
+        // Interacciones táctiles sobre el Waveform Canvas
+        function getWavePointAtCoords(mx, my) {
+            const w = miniWaveCanvas.width;
+            const h = miniWaveCanvas.height;
+            const pts = state.waveformPoints;
+            const size = pts.length;
+            const getX = (i) => (i / (size - 1)) * w;
+            const getY = (val) => ((1.0 - val) / 2.0) * h;
+
+            for (let i = 0; i < size; i++) {
+                if (Math.hypot(mx - getX(i), my - getY(i)) < 15) return i;
+            }
+            return -1;
+        }
+
+        miniWaveCanvas.addEventListener('mousedown', (e) => {
+            const rect = miniWaveCanvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+            state.activeDragPoint = getWavePointAtCoords(mx, my);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (state.activeDragPoint === -1) return;
+            const rect = miniWaveCanvas.getBoundingClientRect();
+            const my = e.clientY - rect.top;
+            const h = miniWaveCanvas.height;
+            let val = 1.0 - (my / h) * 2.0;
+            state.waveformPoints[state.activeDragPoint] = Math.max(-1.0, Math.min(1.0, val));
+            updateRawTextarea();
+        });
+
+        window.addEventListener('mouseup', () => {
+            state.activeDragPoint = -1;
+        });
+
+        // OSCILOSCOPIO AMBIENT EN TIEMPO REAL
+        function drawOscilloscope() {
+            requestAnimationFrame(drawOscilloscope);
+            const w = scopeCanvas.width = scopeCanvas.parentElement.clientWidth;
+            const h = scopeCanvas.height = scopeCanvas.parentElement.clientHeight;
+            scopeCtx.clearRect(0, 0, w, h);
+
+            if (!state.audioCtx || !state.isPlaying) {
+                scopeCtx.strokeStyle = '#232833';
+                scopeCtx.lineWidth = 1.5;
+                scopeCtx.beginPath();
+                scopeCtx.moveTo(0, h / 2);
+                scopeCtx.lineTo(w, h / 2);
+                scopeCtx.stroke();
+                return;
+            }
+
+            const bufferLen = state.analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLen);
+            state.analyser.getByteTimeDomainData(dataArray);
+
+            scopeCtx.lineWidth = 1.5;
+            scopeCtx.strokeStyle = '#10b981';
+            scopeCtx.beginPath();
+
+            const sliceWidth = w / bufferLen;
+            let x = 0;
+            for (let i = 0; i < bufferLen; i++) {
+                const v = dataArray[i] / 128.0;
+                const y = (v * h) / 2.0;
+                if (i === 0) scopeCtx.moveTo(x, y);
+                else scopeCtx.lineTo(x, y);
+                x += sliceWidth;
+            }
+            scopeCtx.lineTo(w, h / 2);
+            scopeCtx.stroke();
+        }
+
+        // GESTIÓN DE PANELES DE CONTROL (TABS)
+        const tabs = ['osc', 'lfo', 'fx', 'seq', 'prst'];
+        tabs.forEach(t => {
+            document.getElementById(`tab-${t}`).addEventListener('click', (e) => {
+                // Desactivar todos los botones de pestañas y paneles
+                tabs.forEach(x => {
+                    document.getElementById(`tab-${x}`).className = "py-1 text-[9px] font-mono-tech rounded text-zinc-500 hover:text-white";
+                    document.getElementById(`panel-${x}`).style.display = 'none';
+                });
+                // Activar pestaña actual
+                e.target.className = "py-1 text-[9px] font-mono-tech rounded bg-zinc-900 text-white font-bold";
+                document.getElementById(`panel-${t}`).style.display = 'block';
+            });
+        });
+
+        // EVENT LISTENERS: CONTROLES DE LA APP
+        document.getElementById('btn-play').addEventListener('click', (e) => {
+            initAudio();
+            if (state.isPlaying) {
+                state.isPlaying = false;
+                e.target.innerText = "▶";
+                e.target.className = "w-10 h-8 rounded bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 border border-emerald-500/30 flex items-center justify-center transition-all";
+            } else {
+                if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+                state.isPlaying = true;
+                state.nextNoteTime = state.audioCtx.currentTime;
+                schedulerLoop();
+                e.target.innerText = "‖";
+                e.target.className = "w-10 h-8 rounded bg-amber-600/20 hover:bg-amber-600/40 text-amber-400 border border-amber-500/30 flex items-center justify-center transition-all";
+            }
+        });
+
+        document.getElementById('btn-stop').addEventListener('click', () => {
+            state.isPlaying = false;
+            state.stepIndex = 0;
+            document.getElementById('btn-play').innerText = "▶";
+            document.getElementById('btn-play').className = "w-10 h-8 rounded bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 border border-emerald-500/30 flex items-center justify-center transition-all";
+            // Remover playhead activo de la UI
+            highlightPlayheadUI(-1);
+        });
+
+        document.getElementById('btn-clear-grid').addEventListener('click', () => {
+            initGrid();
+            drawGridUI();
+            state.generation = 0;
+            document.getElementById('generation-counter').innerText = `Generación: ${state.generation}`;
+        });
+
+        document.getElementById('param-steps-count').addEventListener('change', (e) => {
+            state.stepsCount = parseInt(e.target.value);
+            state.stepIndex = 0;
+            initGrid();
+            drawGridUI();
+        });
+
+        document.getElementById('param-bpm').addEventListener('input', (e) => {
+            state.bpm = parseInt(e.target.value);
+            document.getElementById('bpm-val').innerText = state.bpm;
+        });
+
+        // MORPH TYPE CONTROLS
+        const morphs = ['off', 'rand', 'life'];
+        morphs.forEach(m => {
+            document.getElementById(`morph-${m}`).addEventListener('click', (e) => {
+                morphs.forEach(x => {
+                    document.getElementById(`morph-${x}`).className = "py-1 text-[9px] font-mono-tech rounded text-zinc-500 hover:text-zinc-300";
+                });
+                e.target.className = "py-1 text-[9px] font-mono-tech rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+                state.morphType = m.toUpperCase();
+
+                if (state.morphType === 'LIFE') {
+                    document.getElementById('life-rule-container').style.display = 'block';
+                } else {
+                    document.getElementById('life-rule-container').style.display = 'none';
+                }
+            });
+        });
+
+        document.getElementById('param-life-rule').addEventListener('change', (e) => {
+            state.lifeRule = e.target.value;
+        });
+
+        document.getElementById('param-chance').addEventListener('input', (e) => {
+            state.chance = parseInt(e.target.value);
+            document.getElementById('chance-val').innerText = `${state.chance}%`;
+        });
+        document.getElementById('param-max-dx').addEventListener('input', (e) => {
+            state.maxDx = parseInt(e.target.value);
+            document.getElementById('max-dx-val').innerText = `${state.maxDx}px`;
+        });
+        document.getElementById('param-max-dy').addEventListener('input', (e) => {
+            state.maxDy = parseInt(e.target.value);
+            document.getElementById('max-dy-val').innerText = `${state.maxDy}px`;
+        });
+
+        document.getElementById('btn-seed').addEventListener('click', () => {
+            seedCells();
+        });
+
+        document.getElementById('btn-evolve').addEventListener('click', () => {
+            evolveLife();
+            drawGridUI();
+        });
+
+        // OSC & ADSR CONTROLS
+        document.getElementById('param-osc1-level').addEventListener('input', (e) => {
+            state.osc1Level = parseFloat(e.target.value) / 100;
+            document.getElementById('osc1-level-val').innerText = `${e.target.value}%`;
+        });
+        document.getElementById('param-osc1-octave').addEventListener('change', (e) => {
+            state.osc1Octave = parseInt(e.target.value);
+        });
+        document.getElementById('param-osc2-level').addEventListener('input', (e) => {
+            state.osc2Level = parseFloat(e.target.value) / 100;
+            document.getElementById('osc2-level-val').innerText = `${e.target.value}%`;
+        });
+        document.getElementById('param-osc2-detune').addEventListener('input', (e) => {
+            state.osc2Detune = parseInt(e.target.value);
+            document.getElementById('osc2-detune-val').innerText = `${state.osc2Detune > 0 ? '+' : ''}${state.osc2Detune}ct`;
+        });
+
+        // ADSR ENVELOPE INPUTS
+        document.getElementById('adsr-a').addEventListener('input', (e) => {
+            state.adsr.attack = parseFloat(e.target.value);
+            document.getElementById('adsr-a-val').innerText = `${state.adsr.attack.toFixed(2)}s`;
+        });
+        document.getElementById('adsr-d').addEventListener('input', (e) => {
+            state.adsr.decay = parseFloat(e.target.value);
+            document.getElementById('adsr-d-val').innerText = `${state.adsr.decay.toFixed(2)}s`;
+        });
+        document.getElementById('adsr-s').addEventListener('input', (e) => {
+            state.adsr.sustain = parseInt(e.target.value);
+            document.getElementById('adsr-s-val').innerText = `${state.adsr.sustain}%`;
+        });
+        document.getElementById('adsr-r').addEventListener('input', (e) => {
+            state.adsr.release = parseFloat(e.target.value);
+            document.getElementById('adsr-r-val').innerText = `${state.adsr.release.toFixed(2)}s`;
+        });
+
+        // LFO CONTROLS
+        document.getElementById('param-lfo-rate').addEventListener('input', (e) => {
+            state.lfoRate = parseFloat(e.target.value);
+            document.getElementById('lfo-rate-val').innerText = `${state.lfoRate.toFixed(2)} Hz`;
+        });
+        document.getElementById('param-lfo-depth').addEventListener('input', (e) => {
+            state.lfoDepth = parseInt(e.target.value);
+            document.getElementById('lfo-depth-val').innerText = `${state.lfoDepth}%`;
+        });
+        document.getElementById('param-filter-q').addEventListener('input', (e) => {
+            state.filterQ = parseFloat(e.target.value);
+            document.getElementById('filter-q-val').innerText = state.filterQ.toFixed(1);
+        });
+
+        // FX CONTROLS
+        document.getElementById('param-delay-time').addEventListener('input', (e) => {
+            state.delayTime = parseInt(e.target.value);
+            document.getElementById('delay-time-val').innerText = `${state.delayTime} ms`;
+            if (state.delayNode) state.delayNode.delayTime.setValueAtTime(state.delayTime / 1000, state.audioCtx.currentTime);
+        });
+        document.getElementById('param-delay-fb').addEventListener('input', (e) => {
+            state.delayFeedback = parseFloat(e.target.value) / 100;
+            document.getElementById('delay-fb-val').innerText = `${e.target.value}%`;
+            if (state.delayFeedbackNode) state.delayFeedbackNode.gain.setValueAtTime(state.delayFeedback, state.audioCtx.currentTime);
+        });
+        document.getElementById('param-delay-mix').addEventListener('input', (e) => {
+            state.delayMix = parseFloat(e.target.value) / 100;
+            document.getElementById('delay-mix-val').innerText = `${e.target.value}%`;
+            if (state.delayGain) state.delayGain.gain.setValueAtTime(state.delayMix, state.audioCtx.currentTime);
+        });
+        document.getElementById('param-reverb-mix').addEventListener('input', (e) => {
+            state.reverbMix = parseFloat(e.target.value) / 100;
+            document.getElementById('reverb-mix-val').innerText = `${e.target.value}%`;
+            if (state.reverbGain) state.reverbGain.gain.setValueAtTime(state.reverbMix, state.audioCtx.currentTime);
+        });
+
+        // ROOT KEY & SCALE SELECTS
+        document.getElementById('ctrl-root').addEventListener('change', (e) => {
+            state.rootNote = e.target.value;
+            updateScaleNotes();
+        });
+        document.getElementById('ctrl-scale').addEventListener('change', (e) => {
+            state.scaleType = e.target.value;
+            updateScaleNotes();
+        });
+
+        // WAVETABLE PRESETS
+        document.getElementById('btn-atoyac').addEventListener('click', () => {
+            state.waveformPoints = [...PRESET_ATOYAC];
+            updateRawTextarea();
+        });
+        document.getElementById('btn-toxic').addEventListener('click', () => {
+            state.waveformPoints = [...PRESET_TOXIC];
+            updateRawTextarea();
+        });
+        document.getElementById('btn-sine').addEventListener('click', () => {
+            const size = state.waveformPoints.length;
+            state.waveformPoints = Array.from({length: size}, (_, i) => Math.sin((i / (size - 1)) * Math.PI * 2));
+            updateRawTextarea();
+        });
+        document.getElementById('btn-clear-wave').addEventListener('click', () => {
+            state.waveformPoints = state.waveformPoints.map(() => 0.0);
+            updateRawTextarea();
+        });
+        document.getElementById('btn-normalize').addEventListener('click', () => {
+            const maxVal = Math.max(...state.waveformPoints.map(Math.abs));
+            if (maxVal > 0) state.waveformPoints = state.waveformPoints.map(v => v / maxVal);
+            updateRawTextarea();
+        });
+
+        // Parse custom input values
+        document.getElementById('btn-parse-wave').addEventListener('click', () => {
+            const textarea = document.getElementById('raw-values-input');
+            try {
+                const parsed = textarea.value.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+                if (parsed.length >= 2) {
+                    state.waveformPoints = parsed.map(v => Math.max(-1.0, Math.min(1.0, v)));
+                    updateRawTextarea();
+                }
+            } catch(e) {
+                console.error("Error al analizar vector de entrada:", e);
+            }
+        });
+
+        // INICIALIZACIÓN
+        window.onload = function() {
+            initGrid();
+            updateScaleNotes();
+            drawGridUI();
+            drawMiniWaveCanvas();
+            drawOscilloscope();
+            updateRawTextarea();
+
+            // Cargar una pequeña semilla por defecto para que suene de inmediato al dar Play
+            state.grid[2][0] = true;
+            state.grid[4][2] = true;
+            state.grid[5][5] = true;
+            state.grid[7][8] = true;
+            state.grid[2][10] = true;
+            state.grid[8][12] = true;
+            drawGridUI();
+        };
+    </script>
+</body>
+</html>
