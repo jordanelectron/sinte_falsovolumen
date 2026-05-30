@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Atoyac Ambient Generative Engine - Falso Volumen</title>
-    <!-- Tailwind CSS para diseño estructural de laboratorio -->
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter y JetBrains Mono -->
+    <!-- Tipografias: Inter y JetBrains Mono -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         body {
@@ -16,7 +16,7 @@
         .font-mono-tech {
             font-family: 'JetBrains Mono', monospace;
         }
-        /* Estilos de Cobre líquido, Verdigris y Acero Oxidado */
+        /* Paletas de color: cobre, verdigris y acero oxidado */
         .copper-panel {
             background-color: #0f1115;
             border: 1px solid rgba(180, 83, 9, 0.2);
@@ -65,8 +65,8 @@
         /* Animación playhead */
         .playhead-active {
             background-color: rgba(16, 185, 129, 0.15) !important;
-            border-left: 1px solid #10b981;
-            border-right: 1px solid #10b981;
+            border-left: 2px solid #10b981 !important;
+            border-right: 2px solid #10b981 !important;
         }
     </style>
 </head>
@@ -83,7 +83,7 @@
                     <h1 class="text-md font-extrabold tracking-wider text-white uppercase font-mono-tech">
                         FALSO VOLUMEN <span class="text-emerald-400 font-light text-xs capitalize font-sans">Ambient Engine v3</span>
                     </h1>
-                    <p class="text-[10px] text-zinc-500">Secuenciador Celular Automata & Síntesis Procedural de la Memoria Hídrica</p>
+                    <p class="text-[10px] text-zinc-500">Secuenciador Celular Automata & Síntesis Procedural de la Memoria del Atoyac</p>
                 </div>
             </div>
             <div class="flex items-center gap-4">
@@ -98,7 +98,7 @@
     <!-- MAIN INTERACTIVE INTERFACE -->
     <main class="max-w-7xl mx-auto p-4 md:p-6 w-full flex-grow grid grid-cols-1 lg:grid-cols-12 gap-6">
         
-        <!-- LEFT COLUMN: THE SEQUENCER GRID & TRANSPORT (7 cols) -->
+        <!-- LEFT COLUMN: THE SEQUENCER GRID & TRANSPORT -->
         <section class="lg:col-span-7 flex flex-col gap-5">
             
             <!-- THE SEQUENCER CANVAS -->
@@ -215,7 +215,7 @@
 
         </section>
 
-        <!-- RIGHT COLUMN: MODULAR SYNTH PANEL WITH TABS (5 cols) -->
+        <!-- RIGHT COLUMN: THE SYNTH ENGINE & CONTROL TABS -->
         <section class="lg:col-span-5 flex flex-col gap-6">
             
             <!-- SYNTH CONTROL BLOCK -->
@@ -304,30 +304,64 @@
                         </div>
                     </div>
 
-                    <!-- TAB 2: LFO & FILTER -->
+                    <!-- TAB 2: LFO, ROUTING MATRIX & WAVE SCAN -->
                     <div id="panel-lfo" class="flex flex-col gap-4" style="display:none;">
                         <div>
                             <div class="flex justify-between items-center text-xs font-mono-tech mb-1.5">
                                 <span class="text-zinc-400">LFO RATE:</span>
                                 <span class="text-emerald-400 font-bold" id="lfo-rate-val">0.10 Hz</span>
                             </div>
-                            <input type="range" id="param-lfo-rate" min="0.01" max="2.0" step="0.01" value="0.10" class="w-full h-1">
+                            <input type="range" id="param-lfo-rate" min="0.01" max="3.0" step="0.01" value="0.10" class="w-full h-1">
                         </div>
 
-                        <div>
-                            <div class="flex justify-between items-center text-xs font-mono-tech mb-1.5">
-                                <span class="text-zinc-400">LFO CUTOFF DEPTH:</span>
-                                <span class="text-emerald-400 font-bold" id="lfo-depth-val">75%</span>
+                        <!-- ROUTING MATRIX -->
+                        <div class="bg-black/40 border border-zinc-900 p-3 rounded-lg">
+                            <span class="text-[9px] font-mono-tech text-zinc-500 block mb-2 uppercase">Ruteo de Modulación LFO (Destinations)</span>
+                            <div class="grid grid-cols-2 gap-2 text-center text-xs font-mono-tech">
+                                <button id="btn-route-filter" class="py-1.5 rounded border border-emerald-500/30 bg-emerald-500/20 text-emerald-400 transition-all">
+                                    -> VCF FILTRO
+                                </button>
+                                <button id="btn-route-wave" class="py-1.5 rounded border border-zinc-800 bg-zinc-950 text-zinc-600 hover:text-zinc-300 transition-all">
+                                    -> WAVE CV
+                                </button>
                             </div>
-                            <input type="range" id="param-lfo-depth" min="0" max="100" step="1" value="75" class="w-full h-1">
                         </div>
 
-                        <div>
-                            <div class="flex justify-between items-center text-xs font-mono-tech mb-1.5">
-                                <span class="text-zinc-400">FILTER RESONANCE (Q):</span>
-                                <span class="text-emerald-400 font-bold" id="filter-q-val">5.0</span>
+                        <!-- WAVETABLE SCAN (WAVE CV) -->
+                        <div class="bg-black/40 border border-zinc-900 p-3 rounded-lg flex flex-col gap-3">
+                            <span class="text-[9px] font-mono-tech text-zinc-500 block uppercase">Erica Synths Wave Scanning (Wave Position / CV)</span>
+                            <div>
+                                <div class="flex justify-between items-center text-[10px] font-mono-tech mb-1">
+                                    <span>POSICIÓN MANUAL:</span>
+                                    <span id="wave-pos-val" class="text-emerald-400 font-bold">0%</span>
+                                </div>
+                                <input type="range" id="param-wave-pos" min="0" max="100" value="0" class="w-full h-1">
                             </div>
-                            <input type="range" id="param-filter-q" min="1.0" max="15.0" step="0.5" value="5.0" class="w-full h-1">
+                            <div>
+                                <div class="flex justify-between items-center text-[10px] font-mono-tech mb-1">
+                                    <span>PROFUNDIDAD LFO -> WAVE:</span>
+                                    <span id="lfo-wave-depth-val" class="text-emerald-400 font-bold">50%</span>
+                                </div>
+                                <input type="range" id="param-lfo-wave-depth" min="0" max="100" value="50" class="w-full h-1">
+                            </div>
+                        </div>
+
+                        <!-- VCF Filter Depth & Q -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <div class="flex justify-between items-center text-[10px] font-mono-tech mb-1.5">
+                                    <span class="text-zinc-500">LFO CUTOFF DEPTH:</span>
+                                    <span class="text-emerald-400 font-bold" id="lfo-depth-val">75%</span>
+                                </div>
+                                <input type="range" id="param-lfo-depth" min="0" max="100" step="1" value="75" class="w-full h-1">
+                            </div>
+                            <div>
+                                <div class="flex justify-between items-center text-[10px] font-mono-tech mb-1.5">
+                                    <span class="text-zinc-500">RESONANCIA (Q):</span>
+                                    <span class="text-emerald-400 font-bold" id="filter-q-val">5.0</span>
+                                </div>
+                                <input type="range" id="param-filter-q" min="1.0" max="15.0" step="0.5" value="5.0" class="w-full h-1">
+                            </div>
                         </div>
                     </div>
 
@@ -437,7 +471,7 @@
 
                 </div>
 
-                <!-- SPECTROMETER / OSCILLOSCOPE OF DETRITUS -->
+                <!-- SPECTROMETER / OSCILLOSCOPE -->
                 <div class="mt-4 pt-3 border-t border-zinc-900/50">
                     <span class="text-[9px] font-mono-tech text-zinc-500 block mb-1">Análisis Espectral del Ecosistema</span>
                     <div class="h-16 bg-black rounded-lg border border-zinc-900 relative overflow-hidden">
@@ -454,12 +488,12 @@
     <footer class="border-t border-zinc-900 bg-zinc-950/30 py-4 px-6 text-center text-[10px] text-zinc-700">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
             <p>Falso volumen © 2026. Proyecto apoyado por el programa Jóvenes Creadores.</p>
-            <p class="font-mono-tech text-[9px]">Sonificación modular celular desde el río Atoyac.</p>
+            <p class="font-mono-tech text-[9px]">Jordan Bernardo Rangel Rojas</p>
         </div>
     </footer>
 
     <script>
-        // Datos de Nube de Palabras comunitarias de la imagen de referencia (23 puntos)
+        // Datos de Nube de Palabras comunitarias
         const PRESET_ATOYAC = [
             0.0, 0.125, 0.700, 0.090, -1.000, -0.010, -0.500, 
             0.0, 0.950, 0.200, 0.100, 0.075, -0.900, -0.040, 
@@ -472,28 +506,47 @@
             -0.50, -0.10, 0.25, 0.0
         ];
 
+        // Función matemática para resamplear arrays y tener el mismo tamaño para realizar morphing cruzado
+        function resampleArray(src, size) {
+            const result = new Float32Array(size);
+            const factor = (src.length - 1) / (size - 1);
+            for (let i = 0; i < size; i++) {
+                const index = i * factor;
+                const low = Math.floor(index);
+                const high = Math.ceil(index);
+                const weight = index - low;
+                if (high < src.length) {
+                    result[i] = src[low] * (1 - weight) + src[high] * weight;
+                } else {
+                    result[i] = src[low];
+                }
+            }
+            return Array.from(result);
+        }
+
         const NOTES_C = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
         
         const SCALE_INTERVALS = {
-            byzantine: [0, 1, 4, 5, 7, 8, 11, 12, 13, 16], // 10 grados para las 10 filas
+            byzantine: [0, 1, 4, 5, 7, 8, 11, 12, 13, 16], 
             phrygian: [0, 1, 3, 5, 7, 8, 10, 12, 13, 15],
-            minor: [0, 3, 5, 7, 10, 12, 15, 17, 19, 22], // Pentatónica Menor
+            minor: [0, 3, 5, 7, 10, 12, 15, 17, 19, 22], 
             major: [0, 2, 4, 5, 7, 9, 11, 12, 14, 16],
-            hirajoshi: [0, 2, 3, 7, 8, 12, 14, 15, 19, 20], // Hirajoshi tradicional de 5 notas extendida
-            hindu: [0, 2, 4, 5, 7, 8, 10, 12, 14, 16] // Aeolian dominant / Raga Hindu
+            hirajoshi: [0, 2, 3, 7, 8, 12, 14, 15, 19, 20], 
+            hindu: [0, 2, 4, 5, 7, 8, 10, 12, 14, 16] 
         };
 
         // Estado Global de la App
         let state = {
-            waveformPoints: [...PRESET_ATOYAC],
+            waveformPoints: resampleArray(PRESET_ATOYAC, 32),
+            waveformPointsSec: resampleArray(PRESET_TOXIC, 32),
             audioCtx: null,
             isPlaying: false,
             bpm: 90,
             stepIndex: 0,
-            stepsCount: 14, // Por defecto 14 como en la imagen
-            rowsCount: 10, // 10 filas de la grilla
-            grid: [], // Matriz de booleanos (rowsCount x 16 máx)
-            morphType: 'OFF', // 'OFF', 'RAND', 'LIFE'
+            stepsCount: 14, 
+            rowsCount: 10, 
+            grid: [], 
+            morphType: 'OFF', 
             lifeRule: 'conway',
             chance: 30,
             maxDx: 4,
@@ -503,27 +556,32 @@
             scaleFrequencies: [],
             generation: 0,
 
+            // Erica Synths Wavetable Scanning Parameters
+            wavePosition: 0.0, // 0.0 a 1.0 (0% a 100%)
+            lfoToFilter: true,
+            lfoToWave: false,
+            lfoWaveDepth: 50, // 0% a 100%
+
             // Parámetros de Síntesis
             osc1Level: 0.8,
             osc1Octave: 0,
             osc2Level: 0.4,
-            osc2Detune: -12, // centésimas
+            osc2Detune: -12, 
 
             // ADSR Envolvente
             adsr: {
                 attack: 1.5,
                 decay: 2.0,
-                sustain: 80, // %
+                sustain: 80, 
                 release: 4.5
             },
 
             // LFO y Filtro
             lfoRate: 0.10,
-            lfoDepth: 75,
             filterQ: 5.0,
 
             // FX
-            delayTime: 650, // ms
+            delayTime: 650, 
             delayFeedback: 0.55,
             delayMix: 0.40,
             reverbMix: 0.60,
@@ -549,7 +607,7 @@
         const scopeCanvas = document.getElementById('scope-canvas');
         const scopeCtx = scopeCanvas.getContext('2d');
 
-        // Inicializar Matriz de Celdas (vacía por defecto)
+        // Inicializar Matriz de Celdas
         function initGrid() {
             state.grid = [];
             for (let r = 0; r < state.rowsCount; r++) {
@@ -557,25 +615,22 @@
             }
         }
 
-        // Calcular frecuencias de la escala
+        // Calcular frecuencias de la escala hídrica
         function updateScaleNotes() {
             let rootIdx = NOTES_C.indexOf(state.rootNote);
             let intervals = SCALE_INTERVALS[state.scaleType] || SCALE_INTERVALS.byzantine;
             state.scaleFrequencies = [];
 
-            // Generar 10 notas basadas en la escala y fundamental (La nota 0 es la más baja)
             for (let i = 0; i < state.rowsCount; i++) {
                 let interval = intervals[i] || 0;
-                let midiNum = 36 + rootIdx + interval; // Comenzamos en la octava 3
+                let midiNum = 36 + rootIdx + interval; 
                 let hz = 440 * Math.pow(2, (midiNum - 69) / 12);
                 let noteName = `${NOTES_C[(rootIdx + interval) % 12]}${Math.floor(midiNum / 12) - 1}`;
                 state.scaleFrequencies.push({ hz: hz, name: noteName });
             }
 
-            // Actualizar vista de notas de la escala en la interfaz
             const container = document.getElementById('scale-notes-display');
             container.innerHTML = '';
-            // Se muestran de arriba hacia abajo (reversa)
             for (let i = state.rowsCount - 1; i >= 0; i--) {
                 const badge = document.createElement('div');
                 badge.className = "bg-zinc-900 border border-zinc-800 py-1 rounded text-[8px]";
@@ -584,23 +639,19 @@
             }
         }
 
-        // Dibujar la grilla del secuenciador
+        // Dibujar la grilla del secuenciador polifónico
         function drawGridUI() {
             const container = document.getElementById('ambient-matrix-grid');
             container.innerHTML = '';
-            // Configurar columnas dinámicamente en el CSS Grid
             container.style.gridTemplateColumns = `repeat(${state.stepsCount}, minmax(0, 1fr))`;
 
-            // Construir la grilla (de la fila más alta a la más baja)
             for (let r = state.rowsCount - 1; r >= 0; r--) {
                 for (let c = 0; c < state.stepsCount; c++) {
                     const cell = document.createElement('button');
                     cell.id = `cell-${r}-${c}`;
                     
-                    // Gradiente cromático responsivo según el registro de la fila
                     let baseClass = "grid-cell w-full border border-black/80 rounded transition-all duration-100 ";
                     if (state.grid[r][c]) {
-                        // Célula activa: Color de fósforo brillante (Cyan -> Verde -> Amarillo)
                         if (r >= 7) {
                             baseClass += "bg-cyan-400 shadow-[0_0_8px_#22d3ee]";
                         } else if (r >= 4) {
@@ -609,7 +660,6 @@
                             baseClass += "bg-yellow-400 shadow-[0_0_8px_#facc15]";
                         }
                     } else {
-                        // Célula inactiva: Gradiente sutil apagado para mantener la coherencia con el fondo
                         if (r >= 7) {
                             baseClass += "bg-cyan-950/20 hover:bg-cyan-900/30";
                         } else if (r >= 4) {
@@ -630,11 +680,10 @@
             }
         }
 
-        // Sembrar células de manera aleatoria basada en la "Probabilidad"
+        // Sembrar células de manera aleatoria
         function seedCells() {
             for (let r = 0; r < state.rowsCount; r++) {
                 for (let c = 0; c < state.stepsCount; c++) {
-                    // Solo sembrar dentro de los límites de Max ΔX y Max ΔY
                     if (c < state.maxDx && r < state.maxDy) {
                         state.grid[r][c] = (Math.random() * 100 < state.chance);
                     } else {
@@ -658,14 +707,12 @@
                 for (let c = 0; c < state.stepsCount; c++) {
                     let liveNeighbors = 0;
                     
-                    // Analizar los 8 vecinos de Moore
                     for (let i = -1; i <= 1; i++) {
                         for (let j = -1; j <= 1; j++) {
                             if (i === 0 && j === 0) continue;
                             let nr = r + i;
                             let nc = c + j;
                             
-                            // Comportamiento toroidal (bordes conectados)
                             if (nr < 0) nr = state.rowsCount - 1;
                             if (nr >= state.rowsCount) nr = 0;
                             if (nc < 0) nc = state.stepsCount - 1;
@@ -675,7 +722,6 @@
                         }
                     }
 
-                    // Aplicar regla elegida
                     let isAlive = state.grid[r][c];
                     if (state.lifeRule === 'conway') {
                         if (isAlive && (liveNeighbors === 2 || liveNeighbors === 3)) nextGen[r][c] = true;
@@ -699,12 +745,11 @@
             document.getElementById('generation-counter').innerText = `Generación: ${state.generation}`;
         }
 
-        // Mutación Rándom (RAND)
         function evolveRandom() {
             for (let r = 0; r < state.rowsCount; r++) {
                 for (let c = 0; c < state.stepsCount; c++) {
                     if (c < state.maxDx && r < state.maxDy) {
-                        if (Math.random() * 100 < (100 - state.chance) * 0.1) { // Pequeña probabilidad de mutación
+                        if (Math.random() * 100 < (100 - state.chance) * 0.1) { 
                             state.grid[r][c] = !state.grid[r][c];
                         }
                     }
@@ -719,15 +764,12 @@
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
                 state.audioCtx = new AudioContextClass();
 
-                // Nodo maestro
                 state.masterGain = state.audioCtx.createGain();
                 state.masterGain.gain.setValueAtTime(0.7, state.audioCtx.currentTime);
 
-                // Analizador espectral
                 state.analyser = state.audioCtx.createAnalyser();
                 state.analyser.fftSize = 512;
 
-                // NODO DELAY ESTÉREO AMBIENT
                 state.delayNode = state.audioCtx.createDelay(2.0);
                 state.delayNode.delayTime.setValueAtTime(state.delayTime / 1000, state.audioCtx.currentTime);
                 state.delayGain = state.audioCtx.createGain();
@@ -736,15 +778,13 @@
                 state.delayFeedbackNode.gain.setValueAtTime(state.delayFeedback, state.audioCtx.currentTime);
 
                 state.delayNode.connect(state.delayFeedbackNode);
-                state.delayFeedbackNode.connect(state.delayNode); // Retroalimentación
+                state.delayFeedbackNode.connect(state.delayNode); 
 
-                // NODO REVERB ESPACIAL LUSH
                 state.reverbNode = state.audioCtx.createConvolver();
                 state.reverbGain = state.audioCtx.createGain();
                 state.reverbGain.gain.setValueAtTime(state.reverbMix, state.audioCtx.currentTime);
                 createReverbImpulse();
 
-                // Conexiones de la matriz
                 state.masterGain.connect(state.analyser);
                 state.masterGain.connect(state.delayNode);
                 state.delayFeedbackNode.connect(state.analyser);
@@ -763,18 +803,17 @@
         function createReverbImpulse() {
             if (!state.audioCtx) return;
             const rate = state.audioCtx.sampleRate;
-            const len = rate * 4.0; // Reverb masivo de 4 segundos para música ambient
+            const len = rate * 4.0; 
             const buffer = state.audioCtx.createBuffer(2, len, rate);
             for (let channel = 0; channel < 2; channel++) {
                 const data = buffer.getChannelData(channel);
                 for (let i = 0; i < len; i++) {
-                    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5); // Decaimiento exponencial suave
+                    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5); 
                 }
             }
             state.reverbNode.buffer = buffer;
         }
 
-        // Bucle del secuenciador de tiempo real
         function schedulerLoop() {
             if (!state.isPlaying) return;
             while (state.nextNoteTime < state.audioCtx.currentTime + state.scheduleAheadTime) {
@@ -786,13 +825,11 @@
 
         function advanceStep() {
             const secondsPerBeat = 60.0 / state.bpm;
-            const stepDuration = secondsPerBeat / 2; // Corcheas (8th notes)
+            const stepDuration = secondsPerBeat / 2; 
             state.nextNoteTime += stepDuration;
 
-            // Avanzar cursor de paso
             state.stepIndex = (state.stepIndex + 1) % state.stepsCount;
 
-            // Si vuelve al inicio de la barra y la mutación está activa
             if (state.stepIndex === 0) {
                 if (state.morphType === 'LIFE') {
                     evolveLife();
@@ -808,7 +845,6 @@
         function scheduleStep(step, time) {
             if (!state.audioCtx) return;
 
-            // Encontrar qué células están vivas/activas en este paso (columna)
             let activeNotes = [];
             for (let r = 0; r < state.rowsCount; r++) {
                 if (state.grid[r][step]) {
@@ -816,23 +852,34 @@
                 }
             }
 
-            // Animación del cursor en la UI
             const delayToVisual = (time - state.audioCtx.currentTime) * 1000;
             setTimeout(() => { highlightPlayheadUI(step); }, Math.max(0, delayToVisual));
 
             if (activeNotes.length === 0) return;
 
-            // Disparar polifónicamente cada nota activa
+            // Calcular LFO a nivel de control para modulación cruzada
+            const lfoVal = Math.sin(2 * Math.PI * state.lfoRate * time);
+
+            // Modulación del morphing de onda (Wave Position) estilo Erica Synths
+            let currentWavePos = state.wavePosition;
+            if (state.lfoToWave) {
+                const waveLfoMod = lfoVal * (state.lfoWaveDepth / 100);
+                currentWavePos = Math.max(0, Math.min(1, currentWavePos + waveLfoMod));
+            }
+
+            // Mezclar/Interpolcular los 32 puntos del Wavetable de manera estocástica
+            const morphedPoints = new Float32Array(32);
+            for (let i = 0; i < 32; i++) {
+                morphedPoints[i] = (1 - currentWavePos) * state.waveformPoints[i] + currentWavePos * state.waveformPointsSec[i];
+            }
+
             activeNotes.forEach(rowIdx => {
                 const freqObj = state.scaleFrequencies[rowIdx];
                 if (!freqObj) return;
 
-                // Frecuencia base corregida por la octava elegida en el OSC1
                 let f1 = freqObj.hz * Math.pow(2, state.osc1Octave);
-                // Frecuencia desafinada para el OSC2
                 let f2 = f1 * Math.pow(2, state.osc2Detune / 1200);
 
-                // Crear osciladores
                 const osc1 = state.audioCtx.createOscillator();
                 const osc2 = state.audioCtx.createOscillator();
 
@@ -841,11 +888,11 @@
                 const voiceGain = state.audioCtx.createGain();
                 const filter = state.audioCtx.createBiquadFilter();
 
-                // Construir la PeriodicWave a partir de tu tabla de ondas procedural
-                const real = new Float32Array(state.waveformPoints.length);
-                const imag = new Float32Array(state.waveformPoints.length);
-                for (let i = 0; i < state.waveformPoints.length; i++) {
-                    real[i] = state.waveformPoints[i];
+                // Crear PeriodicWave en base a los puntos interpolados por el Wave Scanning
+                const real = new Float32Array(32);
+                const imag = new Float32Array(32);
+                for (let i = 0; i < 32; i++) {
+                    real[i] = morphedPoints[i];
                     imag[i] = 0.0;
                 }
                 const waveTable = state.audioCtx.createPeriodicWave(real, imag, {disableNormalization: false});
@@ -855,41 +902,38 @@
                 osc1.frequency.setValueAtTime(f1, time);
                 osc1Gain.gain.setValueAtTime(state.osc1Level, time);
 
-                // OSC 2 Config
-                osc2.type = 'triangle'; // Onda triangular suave de soporte armónico
+                // OSC 2 Config (Frecuencia secundaria)
+                osc2.type = 'triangle'; 
                 osc2.frequency.setValueAtTime(f2, time);
                 osc2Gain.gain.setValueAtTime(state.osc2Level, time);
 
-                // Filtro modulado por el LFO
+                // Filtro modulado por el LFO si está habilitado
                 filter.type = 'lowpass';
                 filter.Q.setValueAtTime(state.filterQ, time);
                 
-                // Modulación logarítmica del filtro de corte mediante el LFO hídrico
-                const lfoFreq = state.lfoRate;
-                const lfoValue = Math.sin(2 * Math.PI * lfoFreq * time);
-                const baseCutoff = f1 * 1.5;
-                const octaveRange = (state.lfoDepth / 100) * 3;
-                const cutoff = baseCutoff * Math.pow(2, octaveRange * lfoValue);
-                filter.frequency.setValueAtTime(Math.max(50, cutoff), time);
+                let dynamicCutoff = f1 * 1.5;
+                if (state.lfoToFilter) {
+                    const filterOctaveRange = (state.lfoDepth / 100) * 3.5;
+                    dynamicCutoff = dynamicCutoff * Math.pow(2, filterOctaveRange * lfoVal);
+                }
+                filter.frequency.setValueAtTime(Math.max(40, dynamicCutoff), time);
 
-                // Envolvente de volumen ADSR (Asegura curvas largas perfectas para música ambient)
+                // Envolvente de volumen ADSR
                 const attack = state.adsr.attack;
                 const decay = state.adsr.decay;
                 const sustain = state.adsr.sustain / 100;
                 const release = state.adsr.release;
 
-                const maxVolume = 0.15; // Evita distorsiones polifónicas
+                const maxVolume = 0.15; 
                 voiceGain.gain.setValueAtTime(0.0001, time);
                 voiceGain.gain.linearRampToValueAtTime(maxVolume, time + attack);
                 voiceGain.gain.exponentialRampToValueAtTime(Math.max(0.0001, maxVolume * sustain), time + attack + decay);
 
-                // Cierre y liberación del sonido
-                const duration = 1.0; // Duración base del paso
+                const duration = 1.0; 
                 const releaseStart = time + duration;
                 voiceGain.gain.setValueAtTime(Math.max(0.0001, maxVolume * sustain), releaseStart);
                 voiceGain.gain.exponentialRampToValueAtTime(0.0001, releaseStart + release);
 
-                // Conexiones de la voz
                 osc1.connect(osc1Gain);
                 osc2.connect(osc2Gain);
                 osc1Gain.connect(filter);
@@ -897,7 +941,6 @@
                 filter.connect(voiceGain);
                 voiceGain.connect(state.masterGain);
 
-                // Encendido y apagado de los osciladores
                 osc1.start(time);
                 osc2.start(time);
                 osc1.stop(releaseStart + release + 0.5);
@@ -905,14 +948,22 @@
             });
         }
 
-        // Iluminación responsiva del Playhead en la UI
+        // Iluminación del Playhead
         function highlightPlayheadUI(currentStep) {
             for (let c = 0; c < state.stepsCount; c++) {
+                const isActive = (c === currentStep);
                 for (let r = 0; r < state.rowsCount; r++) {
                     const cell = document.getElementById(`cell-${r}-${c}`);
                     if (!cell) continue;
+                    if (isActive) {
+                        cell.classList.add('playhead-active');
+                    } else {
+                        cell.classList.remove('playhead-active');
+                    }
+                }
+            }
+        }
 
-        // Helper to update textarea representation
         function updateRawTextarea() {
             const textarea = document.getElementById('raw-values-input');
             if (textarea) {
@@ -920,26 +971,43 @@
             }
         }
 
-        // Canvas: RENDER DEL MINICOLOSCOPIO DE LA TABLA DE ONDAS (WAVETABLE)
+        // Canvas: DIBUJAR EDITABLE Y MODULADO DE LA TABLA DE ONDAS
         function drawMiniWaveCanvas() {
             requestAnimationFrame(drawMiniWaveCanvas);
             const w = miniWaveCanvas.width = miniWaveCanvas.parentElement.clientWidth;
             const h = miniWaveCanvas.height = miniWaveCanvas.parentElement.clientHeight;
             miniWaveCtx.clearRect(0, 0, w, h);
 
-            // Línea central de referencia
             miniWaveCtx.strokeStyle = 'rgba(255,255,255,0.05)';
             miniWaveCtx.beginPath();
             miniWaveCtx.moveTo(0, h / 2);
             miniWaveCtx.lineTo(w, h / 2);
             miniWaveCtx.stroke();
 
-            const pts = state.waveformPoints;
+            // Calcular LFO visual en tiempo real
+            let lfoVal = 0;
+            if (state.audioCtx && state.isPlaying) {
+                const time = state.audioCtx.currentTime;
+                lfoVal = Math.sin(2 * Math.PI * state.lfoRate * time);
+            }
+
+            // Computar posición morfada actual
+            let currentWavePos = state.wavePosition;
+            if (state.lfoToWave) {
+                currentWavePos = Math.max(0, Math.min(1, currentWavePos + lfoVal * (state.lfoWaveDepth / 100)));
+            }
+
+            // Puntos morfados resultantes para visualización fluida
+            const pts = new Float32Array(32);
+            for (let i = 0; i < 32; i++) {
+                pts[i] = (1 - currentWavePos) * state.waveformPoints[i] + currentWavePos * state.waveformPointsSec[i];
+            }
+
             const size = pts.length;
             const getX = (i) => (i / (size - 1)) * w;
             const getY = (val) => ((1.0 - val) / 2.0) * h;
 
-            // Dibujar la curva
+            // Dibujar la curva morfada
             miniWaveCtx.beginPath();
             miniWaveCtx.moveTo(getX(0), getY(pts[0]));
             for (let i = 1; i < size; i++) {
@@ -949,10 +1017,10 @@
             miniWaveCtx.lineWidth = 2.0;
             miniWaveCtx.stroke();
 
-            // Dibujar los nodos táctiles
+            // Dibujar los nodos interactivos editables sobre la onda primaria
             for (let i = 0; i < size; i++) {
                 const px = getX(i);
-                const py = getY(pts[i]);
+                const py = getY(state.waveformPoints[i]);
                 miniWaveCtx.fillStyle = i === state.activeDragPoint ? '#ffffff' : '#f59e0b';
                 miniWaveCtx.beginPath();
                 miniWaveCtx.arc(px, py, i === state.activeDragPoint ? 5 : 3.5, 0, Math.PI * 2);
@@ -960,17 +1028,15 @@
             }
         }
 
-        // Interacciones táctiles sobre el Waveform Canvas
         function getWavePointAtCoords(mx, my) {
             const w = miniWaveCanvas.width;
             const h = miniWaveCanvas.height;
-            const pts = state.waveformPoints;
-            const size = pts.length;
+            const size = state.waveformPoints.length;
             const getX = (i) => (i / (size - 1)) * w;
             const getY = (val) => ((1.0 - val) / 2.0) * h;
 
             for (let i = 0; i < size; i++) {
-                if (Math.hypot(mx - getX(i), my - getY(i)) < 15) return i;
+                if (Math.hypot(mx - getX(i), my - getY(state.waveformPoints[i])) < 15) return i;
             }
             return -1;
         }
@@ -1038,12 +1104,10 @@
         const tabs = ['osc', 'lfo', 'fx', 'seq', 'prst'];
         tabs.forEach(t => {
             document.getElementById(`tab-${t}`).addEventListener('click', (e) => {
-                // Desactivar todos los botones de pestañas y paneles
                 tabs.forEach(x => {
                     document.getElementById(`tab-${x}`).className = "py-1 text-[9px] font-mono-tech rounded text-zinc-500 hover:text-white";
                     document.getElementById(`panel-${x}`).style.display = 'none';
                 });
-                // Activar pestaña actual
                 e.target.className = "py-1 text-[9px] font-mono-tech rounded bg-zinc-900 text-white font-bold";
                 document.getElementById(`panel-${t}`).style.display = 'block';
             });
@@ -1071,7 +1135,6 @@
             state.stepIndex = 0;
             document.getElementById('btn-play').innerText = "▶";
             document.getElementById('btn-play').className = "w-10 h-8 rounded bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 border border-emerald-500/30 flex items-center justify-center transition-all";
-            // Remover playhead activo de la UI
             highlightPlayheadUI(-1);
         });
 
@@ -1173,7 +1236,7 @@
             document.getElementById('adsr-r-val').innerText = `${state.adsr.release.toFixed(2)}s`;
         });
 
-        // LFO CONTROLS
+        // LFO CONTROLS & ROUTING MATRIX
         document.getElementById('param-lfo-rate').addEventListener('input', (e) => {
             state.lfoRate = parseFloat(e.target.value);
             document.getElementById('lfo-rate-val').innerText = `${state.lfoRate.toFixed(2)} Hz`;
@@ -1185,6 +1248,38 @@
         document.getElementById('param-filter-q').addEventListener('input', (e) => {
             state.filterQ = parseFloat(e.target.value);
             document.getElementById('filter-q-val').innerText = state.filterQ.toFixed(1);
+        });
+
+        // Ruteo de Filtro
+        document.getElementById('btn-route-filter').addEventListener('click', (e) => {
+            state.lfoToFilter = !state.lfoToFilter;
+            if (state.lfoToFilter) {
+                e.target.className = "py-1.5 rounded border border-emerald-500/30 bg-emerald-500/20 text-emerald-400 transition-all";
+            } else {
+                e.target.className = "py-1.5 rounded border border-zinc-800 bg-zinc-950 text-zinc-600 hover:text-zinc-300 transition-all";
+            }
+        });
+
+        // Ruteo de Wave Scanning (CV)
+        document.getElementById('btn-route-wave').addEventListener('click', (e) => {
+            state.lfoToWave = !state.lfoToWave;
+            if (state.lfoToWave) {
+                e.target.className = "py-1.5 rounded border border-emerald-500/30 bg-emerald-500/20 text-emerald-400 transition-all";
+            } else {
+                e.target.className = "py-1.5 rounded border border-zinc-800 bg-zinc-950 text-zinc-600 hover:text-zinc-300 transition-all";
+            }
+        });
+
+        // Posición manual de Wave Scanning
+        document.getElementById('param-wave-pos').addEventListener('input', (e) => {
+            state.wavePosition = parseFloat(e.target.value) / 100;
+            document.getElementById('wave-pos-val').innerText = `${e.target.value}%`;
+        });
+
+        // LFO -> Wave Depth
+        document.getElementById('param-lfo-wave-depth').addEventListener('input', (e) => {
+            state.lfoWaveDepth = parseInt(e.target.value);
+            document.getElementById('lfo-wave-depth-val').innerText = `${state.lfoWaveDepth}%`;
         });
 
         // FX CONTROLS
@@ -1221,11 +1316,11 @@
 
         // WAVETABLE PRESETS
         document.getElementById('btn-atoyac').addEventListener('click', () => {
-            state.waveformPoints = [...PRESET_ATOYAC];
+            state.waveformPoints = resampleArray(PRESET_ATOYAC, 32);
             updateRawTextarea();
         });
         document.getElementById('btn-toxic').addEventListener('click', () => {
-            state.waveformPoints = [...PRESET_TOXIC];
+            state.waveformPoints = resampleArray(PRESET_TOXIC, 32);
             updateRawTextarea();
         });
         document.getElementById('btn-sine').addEventListener('click', () => {
@@ -1249,7 +1344,7 @@
             try {
                 const parsed = textarea.value.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
                 if (parsed.length >= 2) {
-                    state.waveformPoints = parsed.map(v => Math.max(-1.0, Math.min(1.0, v)));
+                    state.waveformPoints = resampleArray(parsed.map(v => Math.max(-1.0, Math.min(1.0, v))), 32);
                     updateRawTextarea();
                 }
             } catch(e) {
@@ -1266,7 +1361,7 @@
             drawOscilloscope();
             updateRawTextarea();
 
-            // Cargar una pequeña semilla por defecto para que suene de inmediato al dar Play
+            // Semilla melódica por defecto
             state.grid[2][0] = true;
             state.grid[4][2] = true;
             state.grid[5][5] = true;
